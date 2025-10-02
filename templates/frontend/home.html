@@ -1,0 +1,76 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Home - Store{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <h1>Welcome to Our Store</h1>
+        <p>Discover the best in Makeup & Clothing</p>
+    </div>
+</section>
+
+<section class="categories">
+    <div class="container">
+        <h2>Shop by Category</h2>
+        <div class="category-grid" id="categories-container">
+            <!-- Categories loaded via JS -->
+        </div>
+    </div>
+</section>
+
+<section class="featured-products">
+    <div class="container">
+        <h2>Featured Products</h2>
+        <div class="product-grid" id="featured-products">
+            <!-- Featured products loaded via JS -->
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Load categories
+    fetch('/api/categories/')
+        .then(response => response.json())
+        .then(data => {
+            const container = document.getElementById('categories-container');
+            data.results.forEach(category => {
+                const categoryCard = `
+                    <div class="category-card">
+                        <a href="/category/${category.slug}/">
+                            <img src="${category.image || '/static/img/placeholder.jpg'}" alt="${category.name}">
+                            <h3>${category.name}</h3>
+                            <p>${category.products_count} products</p>
+                        </a>
+                    </div>
+                `;
+                container.innerHTML += categoryCard;
+            });
+        })
+        .catch(error => console.error('Error loading categories:', error));
+
+    // Load featured products
+    fetch('/api/products/featured/')
+        .then(response => response.json())
+        .then(products => {
+            const container = document.getElementById('featured-products');
+            products.forEach(product => {
+                const productCard = `
+                    <div class="product-card">
+                        <a href="/product/${product.id}/">
+                            <img src="${product.image || '/static/img/placeholder.jpg'}" alt="${product.name}">
+                            <h3>${product.name}</h3>
+                            <p class="brand">${product.brand_name || 'No Brand'}</p>
+                            <p class="price">$${product.price}</p>
+                            <button class="btn btn-primary" onclick="addToCart(${product.id}, event)">Add to Cart</button>
+                        </a>
+                    </div>
+                `;
+                container.innerHTML += productCard;
+            });
+        })
+        .catch(error => console.error('Error loading featured products:', error));
+</script>
+{% endblock %}

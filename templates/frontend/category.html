@@ -1,0 +1,118 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Category - Store{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 id="category-name">Category</h1>
+        <p id="category-description"></p>
+    </div>
+</section>
+
+<section class="products-section">
+    <div class="container">
+        <div class="filters">
+            <label for="brand-filter">Filter by Brand:</label>
+            <select id="brand-filter">
+                <option value="">All Brands</option>
+            </select>
+            <label for="sort-filter">Sort by:</label>
+            <select id="sort-filter">
+                <option value="-created_at">Newest</option>
+                <option value="name">Name (A-Z)</option>
+                <option value="-name">Name (Z-A)</option>
+                <option value="price">Price (Low to High)</option>
+                <option value="-price">Price (High to Low)</option>
+            </select>
+        </div>
+
+        <div class="product-grid" id="products-container">
+            <!-- Products loaded via JS -->
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const slug = window.location.pathname.split('/')[2];
+
+    // Load category info
+    fetch(`/api/categories/${slug}/`)
+        .then(response => response.json())
+        .then(category => {
+            document.getElementById('category-name').textContent = category.name;
+            document.getElementById('category-description').textContent = category.description || '';
+        })
+        .catch(error => console.error('Error loading category:', error));
+
+    // Load brands for filter
+    fetch('/api/brands/')
+        .then(response => response.json())
+        .then(data => {
+            const select = document.getElementById('brand-filter');
+            data.results.forEach(brand => {
+                const option = document.createElement('option');
+                option.value = brand.id;
+                option.textContent = brand.name;
+                select.appendChild(option);
+            });
+        });
+
+    function loadProducts() {
+        const brandFilter = document.getElementById('brand-filter').value;
+        const sortFilter = document.getElementById('sort-filter').value;
+
+        let url = `/api/products/category/${slug}/`;
+        const params = new URLSearchParams();
+
+        if (brandFilter) params.append('brand', brandFilter);
+        if (sortFilter) params.append('ordering', sortFilter);
+
+        if (params.toString()) url += '?' + params.toString();
+
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('products-container');
+                container.innerHTML = '';
+
+                const products = data.results || data;
+
+                if (products.length === 0) {
+                    container.innerHTML = '<p class="no-products">No products found in this category.</p>';
+                    return;
+                }
+
+                products.forEach(product => {
+                    const productCard = `
+                        <div class="product-card">
+                            <a href="/product/${product.id}/">
+                                <img src="${product.image || '/static/img/placeholder.jpg'}" alt="${product.name}">
+                                <h3>${product.name}</h3>
+                                <p class="brand">${product.brand_name || 'No Brand'}</p>
+                                <p class="price">$${product.price}</p>
+                                <p class="stock ${product.is_in_stock ? 'in-stock' : 'out-of-stock'}">
+                                    ${product.is_in_stock ? 'In Stock' : 'Out of Stock'}
+                                </p>
+                                <button class="btn btn-primary" onclick="addToCart(${product.id}, event)" ${!product.is_in_stock ? 'disabled' : ''}>
+                                    Add to Cart
+                                </button>
+                            </a>
+                        </div>
+                    `;
+                    container.innerHTML += productCard;
+                });
+            })
+            .catch(error => console.error('Error loading products:', error));
+    }
+
+    // Initial load
+    loadProducts();
+
+    // Add event listeners for filters
+    document.getElementById('brand-filter').addEventListener('change', loadProducts);
+    document.getElementById('sort-filter').addEventListener('change', loadProducts);
+</script>
+{% endblock %}

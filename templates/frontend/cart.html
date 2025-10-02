@@ -1,0 +1,115 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Shopping Cart - Store{% endblock %}
+
+{% block content %}
+<section class="cart-section">
+    <div class="container">
+        <h1>Shopping Cart</h1>
+
+        <div id="cart-items">
+            <!-- Cart items loaded via JS -->
+        </div>
+
+        <div class="cart-summary" id="cart-summary" style="display: none;">
+            <h2>Cart Summary</h2>
+            <p class="total">Total: $<span id="cart-total">0.00</span></p>
+            <button class="btn btn-primary btn-large" onclick="window.location.href='/checkout/'">
+                Proceed to Checkout
+            </button>
+        </div>
+
+        <div id="empty-cart" style="display: none;">
+            <p>Your cart is empty.</p>
+            <button class="btn btn-secondary" onclick="window.location.href='/'">
+                Continue Shopping
+            </button>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function loadCart() {
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        const container = document.getElementById('cart-items');
+        const summary = document.getElementById('cart-summary');
+        const emptyCart = document.getElementById('empty-cart');
+
+        if (cart.length === 0) {
+            container.innerHTML = '';
+            summary.style.display = 'none';
+            emptyCart.style.display = 'block';
+            return;
+        }
+
+        emptyCart.style.display = 'none';
+        summary.style.display = 'block';
+
+        container.innerHTML = '<table class="cart-table"><thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Subtotal</th><th>Action</th></tr></thead><tbody id="cart-tbody"></tbody></table>';
+        const tbody = document.getElementById('cart-tbody');
+
+        let total = 0;
+        const productPromises = cart.map(item =>
+            fetch(`/api/products/${item.productId}/`)
+                .then(response => response.json())
+                .then(product => {
+                    const subtotal = product.price * item.quantity;
+                    total += subtotal;
+
+                    const row = `
+                        <tr>
+                            <td>
+                                <div class="cart-product">
+                                    <img src="${product.image || '/static/img/placeholder.jpg'}" alt="${product.name}">
+                                    <div>
+                                        <h3>${product.name}</h3>
+                                        <p>${product.brand_name || ''}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>$${product.price}</td>
+                            <td>
+                                <input type="number" value="${item.quantity}" min="1" max="${product.stock}"
+                                    onchange="updateQuantity(${item.productId}, this.value)">
+                            </td>
+                            <td>$${subtotal.toFixed(2)}</td>
+                            <td>
+                                <button class="btn btn-danger btn-small" onclick="removeFromCart(${item.productId})">
+                                    Remove
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                    tbody.innerHTML += row;
+                })
+        );
+
+        Promise.all(productPromises).then(() => {
+            document.getElementById('cart-total').textContent = total.toFixed(2);
+        });
+    }
+
+    function updateQuantity(productId, quantity) {
+        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        const item = cart.find(i => i.productId === productId);
+        if (item) {
+            item.quantity = parseInt(quantity);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            loadCart();
+            updateCartCount();
+        }
+    }
+
+    function removeFromCart(productId) {
+        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        cart = cart.filter(item => item.productId !== productId);
+        localStorage.setItem('cart', JSON.stringify(cart));
+        loadCart();
+        updateCartCount();
+    }
+
+    loadCart();
+</script>
+{% endblock %}

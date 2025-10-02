@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir:*)",
+      "Bash(./venv/bin/python manage.py runserver:*)",
+      "Bash(curl -s http://127.0.0.1:8000/api/)",
+      "Bash(curl -s http://127.0.0.1:8000/api/products/)",
+      "Bash(python3:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

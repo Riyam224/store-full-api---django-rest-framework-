@@ -1,0 +1,192 @@
+store_api/
+│
+├── 📄 manage.py                          # Django management script
+├── 📄 requirements.txt                    # Python dependencies
+├── 📄 .gitignore                         # Git ignore file
+├── 📄 setup.sh                           # Automated setup script (executable)
+│
+├── 📖 README.md                          # Comprehensive documentation
+├── 📖 QUICKSTART.md                      # 5-minute setup guide
+├── 📖 PROJECT_SUMMARY.md                 # Project overview & statistics
+├── 📖 PROJECT_STRUCTURE.txt              # This file
+│
+├── 🗂️ store_api/                        # Main Django project
+│   ├── __init__.py
+│   ├── settings.py                       # Django settings (DRF, JWT, CORS, Swagger)
+│   ├── urls.py                           # Root URL configuration
+│   ├── wsgi.py                           # WSGI server config
+│   └── asgi.py                           # ASGI server config
+│
+├── 🗂️ products/                         # Main application
+│   ├── __init__.py
+│   ├── apps.py                           # App configuration
+│   │
+│   ├── 🗄️ models.py                     # Database models (6 models)
+│   │   ├── Customer (Extended User)
+│   │   ├── Brand
+│   │   ├── Category
+│   │   ├── Product
+│   │   ├── Order
+│   │   └── OrderItem
+│   │
+│   ├── 🔄 serializers.py                # DRF Serializers (8 serializers)
+│   │   ├── CustomerSerializer
+│   │   ├── CustomerProfileSerializer
+│   │   ├── BrandSerializer
+│   │   ├── CategorySerializer
+│   │   ├── ProductSerializer
+│   │   ├── ProductDetailSerializer
+│   │   ├── OrderSerializer
+│   │   └── OrderCreateSerializer
+│   │
+│   ├── 🌐 views.py                      # API Views (4 ViewSets + 2 functions)
+│   │   ├── BrandViewSet
+│   │   ├── CategoryViewSet
+│   │   ├── ProductViewSet
+│   │   ├── OrderViewSet
+│   │   ├── register()
+│   │   └── profile()
+│   │
+│   ├── 🔐 permissions.py                # Custom permissions
+│   │   ├── IsAdminOrReadOnly
+│   │   └── IsOwnerOrAdmin
+│   │
+│   ├── 🔗 urls.py                       # API URL routes
+│   ├── 🖥️ frontend_views.py             # Frontend template views
+│   ├── 🔗 frontend_urls.py              # Frontend URL routes
+│   │
+│   ├── ⚙️ admin.py                      # Django Admin configuration
+│   │   ├── CustomerAdmin
+│   │   ├── BrandAdmin
+│   │   ├── CategoryAdmin
+│   │   ├── ProductAdmin
+│   │   ├── OrderAdmin
+│   │   └── OrderItemAdmin
+│   │
+│   ├── 🧪 tests.py                      # Unit tests (15 test methods)
+│   │   ├── BrandAPITestCase
+│   │   ├── CategoryAPITestCase
+│   │   ├── ProductAPITestCase
+│   │   ├── OrderAPITestCase
+│   │   ├── AuthenticationTestCase
+│   │   └── ModelTestCase
+│   │
+│   ├── 🗂️ migrations/
+│   │   └── __init__.py
+│   │
+│   └── 🗂️ management/
+│       ├── __init__.py
+│       └── commands/
+│           ├── __init__.py
+│           └── seed_data.py              # Database seeding command
+│
+├── 🗂️ templates/                        # HTML Templates
+│   └── frontend/
+│       ├── base.html                     # Base template (navbar, footer)
+│       ├── home.html                     # Homepage (categories + featured)
+│       ├── category.html                 # Category listing with filters
+│       ├── product_detail.html           # Product details page
+│       ├── cart.html                     # Shopping cart
+│       ├── checkout.html                 # Order checkout
+│       └── login.html                    # Login/Register forms
+│
+├── 🗂️ static/                           # Static Files
+│   ├── css/
+│   │   └── style.css                     # Complete responsive CSS (~500 lines)
+│   ├── js/
+│   │   └── main.js                       # Cart & API interaction (~100 lines)
+│   └── img/
+│       └── .gitkeep                      # Placeholder for images
+│
+└── 🗂️ media/                            # User Uploads (created on setup)
+    ├── products/                         # Product images
+    ├── brands/                           # Brand logos
+    └── categories/                       # Category images
+
+
+═══════════════════════════════════════════════════════════════
+
+📊 PROJECT STATISTICS
+
+Files Created:      34 files
+Python Modules:     16 files
+HTML Templates:     7 files
+CSS Files:          1 file
+JavaScript Files:   1 file
+Documentation:      4 files
+Configuration:      3 files
+
+Lines of Code:      ~3,000+
+
+Database Models:    6 models
+API Endpoints:      20+ endpoints
+Test Cases:         15 test methods
+Serializers:        8 serializers
+ViewSets:           4 viewsets
+Admin Configs:      6 configurations
+
+═══════════════════════════════════════════════════════════════
+
+🎯 KEY FEATURES
+
+Backend:
+  ✅ Django 4.2 + DRF 3.14
+  ✅ JWT Authentication
+  ✅ Role-based permissions
+  ✅ Pagination & Filtering
+  ✅ Search functionality
+  ✅ CORS enabled
+  ✅ Swagger/ReDoc docs
+  ✅ Image uploads
+  ✅ Stock management
+
+Frontend:
+  ✅ Responsive design
+  ✅ Category browsing
+  ✅ Product search
+  ✅ Shopping cart
+  ✅ User authentication
+  ✅ Order placement
+
+Admin:
+  ✅ Custom admin panels
+  ✅ Advanced filters
+  ✅ Search capability
+  ✅ Inline editing
+
+Testing:
+  ✅ Model tests
+  ✅ API tests
+  ✅ Auth tests
+  ✅ Permission tests
+
+═══════════════════════════════════════════════════════════════
+
+🚀 QUICK START
+
+1. Run setup:      ./setup.sh
+2. Activate venv:  source venv/bin/activate
+3. Start server:   python manage.py runserver
+
+Access at:
+  - Frontend:  http://127.0.0.1:8000/
+  - Admin:     http://127.0.0.1:8000/admin/
+  - API:       http://127.0.0.1:8000/api/
+  - Swagger:   http://127.0.0.1:8000/swagger/
+
+Default login:
+  - Admin:     admin / admin123
+  - Test User: testuser / test123
+
+═══════════════════════════════════════════════════════════════
+
+📦 INCLUDED SEED DATA
+
+Users:       2 (1 admin, 1 regular user)
+Categories:  2 (Makeup, Clothing)
+Brands:      10 (MAC, Zara, Nike, etc.)
+Products:    18 (mix of makeup & clothing)
+
+All with realistic data!
+
+═══════════════════════════════════════════════════════════════
